@@ -1,8 +1,14 @@
 import { MariaChainTransaction } from "./transaction/mctx";
+import { PRIVATE_KEY_VARIABLE, resolveDemoKey } from "./demoKey";
 
 async function main() {
 
-    const pk = "<removed>";
+    const { privateKeyHex: pk, source } = resolveDemoKey();
+    if (source === "throwaway") {
+        console.log(`${PRIVATE_KEY_VARIABLE} is not set: signing with a throwaway key made for this run.`);
+    } else {
+        console.log(`Signing with the key from ${PRIVATE_KEY_VARIABLE}.`);
+    }
     const chainId = BigInt(3637383940);
     const input = "0x54455354";
     const nonce = BigInt(1980);
@@ -31,4 +37,7 @@ async function main() {
 
 }
 
-main().catch(console.error);
+main().catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+});
