@@ -1,5 +1,18 @@
 
-import { getBigInt, toBeArray } from "ethers";
+import { getBigInt, getBytes, toBeArray } from "ethers";
+import { hexToBytes } from "@noble/hashes/utils";
+import { secp256k1 } from "@noble/curves/secp256k1";
+
+// Signs a 32-byte digest, 0x and hex, with a key in hex without 0x: a low s, and
+// deterministic (RFC 6979), so one key and one digest give one signature.
+// Returns r, s and the recovery id, 65 bytes, as decodeSignature reads them.
+export function signDigest(digest: string, privateKeyAsHex: string): Uint8Array<ArrayBuffer> {
+    const signature = secp256k1.sign(getBytes(digest), hexToBytes(privateKeyAsHex), { lowS: true });
+    const signatureBytes = new Uint8Array(65);
+    signatureBytes.set(signature.toCompactRawBytes());
+    signatureBytes[64] = signature.recovery;
+    return signatureBytes;
+}
 
 export function bigIntToBytes(_value: bigint | number): Uint8Array {
     const value = getBigInt(_value, "value");
